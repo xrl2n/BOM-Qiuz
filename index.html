@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6th BOM - اسقاطات الكورس الأول</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #c44b2c 0%, #8b3520 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: #2c1810;
+            border: 4px solid #f4e4c1;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .logo {
+            background: #f4e4c1;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 5px solid #2c1810;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .logo-text {
+            font-size: 36px;
+            font-weight: bold;
+            color: #c44b2c;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            line-height: 1.2;
+        }
+
+        h1 {
+            color: #f4e4c1;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+        }
+
+        .subtitle {
+            color: #f4e4c1;
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .stats-bar {
+            background: #2c1810;
+            border: 3px solid #f4e4c1;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #f4e4c1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stat-label {
+            color: #f4e4c1;
+            opacity: 0.8;
+            font-size: 0.9em;
+        }
+
+        .units-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .unit-card {
+            background: #2c1810;
+            border: 4px solid #f4e4c1;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .unit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            border-color: #fff;
+        }
+
+        .unit-title {
+            color: #f4e4c1;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .unit-progress {
+            background: #5a3a2a;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .unit-progress-bar {
+            background: linear-gradient(90deg, #f4e4c1 0%, #d4c4a1 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .unit-info {
+            color: #f4e4c1;
+            text-align: center;
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+
+        .quiz-container {
+            background: #2c1810;
+            border: 4px solid #f4e4c1;
+            border-radius: 15px;
+            padding: 30px;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .quiz-container.active {
+            display: block;
+        }
+
+        .question-card {
+            background: #f4e4c1;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 3px solid #2c1810;
+        }
+
+        .question-number {
+            color: #c44b2c;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            color: #2c1810;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .translation {
+            color: #5a3a2a;
+            font-size: 0.95em;
+            font-style: italic;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(139, 53, 32, 0.1);
+            border-radius: 5px;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 3px solid #c44b2c;
+            border-radius: 8px;
+            background: white;
+            color: #2c1810;
+            font-weight: bold;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #2c1810;
+            box-shadow: 0 0 10px rgba(196, 75, 44, 0.3);
+        }
+
+        .answer-input.correct {
+            background: #90EE90;
+            border-color: #228B22;
+        }
+
+        .answer-input.incorrect {
+            background: #FFB6C6;
+            border-color: #DC143C;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-primary {
+            background: #f4e4c1;
+            color: #2c1810;
+            border: 3px solid #2c1810;
+        }
+
+        .btn-primary:hover {
+            background: #fff;
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            background: #c44b2c;
+            color: #f4e4c1;
+            border: 3px solid #f4e4c1;
+        }
+
+        .btn-secondary:hover {
+            background: #8b3520;
+            transform: scale(1.05);
+        }
+
+        .back-btn {
+            background: #5a3a2a;
+            color: #f4e4c1;
+            border: 3px solid #f4e4c1;
+        }
+
+        .back-btn:hover {
+            background: #2c1810;
+        }
+
+        .completion-screen {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .completion-screen.active {
+            display: block;
+        }
+
+        .trophy {
+            font-size: 100px;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .score-display {
+            font-size: 3em;
+            color: #f4e4c1;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+        }
+
+        .feedback {
+            color: #f4e4c1;
+            font-size: 1.3em;
+            margin: 20px 0;
+        }
+
+        .word-options {
+            background: #5a3a2a;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .word-option {
+            display: inline-block;
+            background: #f4e4c1;
+            color: #2c1810;
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid #2c1810;
+        }
+
+        .word-option:hover {
+            background: #fff;
+            transform: scale(1.1);
+        }
+
+        .hint-box {
+            background: rgba(244, 228, 193, 0.1);
+            border: 2px dashed #f4e4c1;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            color: #f4e4c1;
+            font-size: 0.95em;
+        }
+
+        .progress-indicator {
+            text-align: center;
+            color: #f4e4c1;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .logo {
+                width: 120px;
+                height: 120px;
+            }
+
+            .logo-text {
+                font-size: 36px;
+            }
+
+            .units-container {
+                grid-template-columns: 1fr;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            color: #f4e4c1;
+            margin-top: 40px;
+            padding: 20px;
+            background: #2c1810;
+            border-radius: 15px;
+            border: 3px solid #f4e4c1;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f4e4c1;
+            position: absolute;
+            animation: confetti-fall 3s linear;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <div class="logo-text">6th<br>With<br>BOM</div>
+            </div>
+            <h1>اسقاطات الكورس الأول</h1>
+            <div class="subtitle">الصف السادس الإعدادي - الأستاذ علي الهاشمي</div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat">
+                <div class="stat-value" id="totalScore">0</div>
+                <div class="stat-label">النقاط الكلية</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="unitsCompleted">0/4</div>
+                <div class="stat-label">اليونتات المكملة</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="accuracy">0%</div>
+                <div class="stat-label">نسبة الدقة</div>
+            </div>
+        </div>
+
+        <div id="mainMenu">
+            <div class="units-container">
+                <div class="unit-card" onclick="startUnit(1)">
+                    <div class="unit-title">📚 اليونت الأول</div>
+                    <div class="unit-progress">
+                        <div class="unit-progress-bar" id="progress1" style="width: 0%"></div>
+                    </div>
+                    <div class="unit-info">الصحة والعافية • 43 سؤال</div>
+                </div>
+
+                <div class="unit-card" onclick="startUnit(2)">
+                    <div class="unit-title">🚔 اليونت الثاني</div>
+                    <div class="unit-progress">
+                        <div class="unit-progress-bar" id="progress2" style="width: 0%"></div>
+                    </div>
+                    <div class="unit-info">القانون والنظام • 38 سؤال</div>
+                </div>
+
+                <div class="unit-card" onclick="startUnit(3)">
+                    <div class="unit-title">🎓 اليونت الثالث</div>
+                    <div class="unit-progress">
+                        <div class="unit-progress-bar" id="progress3" style="width: 0%"></div>
+                    </div>
+                    <div class="unit-info">التعليم والمهن • 52 سؤال</div>
+                </div>
+
+                <div class="unit-card" onclick="startUnit(4)">
+                    <div class="unit-title">💼 اليونت الرابع</div>
+                    <div class="unit-progress">
+                        <div class="unit-progress-bar" id="progress4" style="width: 0%"></div>
+                    </div>
+                    <div class="unit-info">الأعمال والتجارة • 14 سؤال</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="quizContainer" class="quiz-container">
+            <div class="progress-indicator" id="progressText"></div>
+            <div id="questionArea"></div>
+            <div class="buttons">
+                <button class="btn btn-primary" onclick="checkAnswer()">تحقق من الإجابة ✓</button>
+                <button class="btn btn-secondary" onclick="showHint()">تلميح 💡</button>
+                <button class="btn back-btn" onclick="backToMenu()">العودة للقائمة</button>
+            </div>
+        </div>
+
+        <div id="completionScreen" class="completion-screen">
+            <div class="trophy">🏆</div>
+            <h2 style="color: #f4e4c1; font-size: 2.5em;">أحسنت!</h2>
+            <div class="score-display" id="finalScore"></div>
+            <div class="feedback" id="feedbackText"></div>
+            <div class="buttons" style="justify-content: center; max-width: 500px; margin: 30px auto;">
+                <button class="btn btn-primary" onclick="retryUnit()">إعادة المحاولة</button>
+                <button class="btn btn-secondary" onclick="backToMenu()">القائمة الرئيسية</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p style="font-size: 1.2em; margin-bottom: 10px;">📺 قناة 6th With BOM</p>
+            <p style="opacity: 0.8;">جميع الحقوق محفوظة © 2026</p>
+        </div>
+    </div>
+
+    <script>
+        // Data structure for all units
+        const unitsData = {
+            1: [
+                {q: "Have you got a cold? No, I always _____ when I put pepper on my food.", a: "sneeze", t: "هل انت مصاب بنزلة برد؟ لا انا دائما ... عندما اضع الفلفل على طعامي.", w: ["cough", "sneeze", "bleed", "dizzy"]},
+                {q: "He was _____ three times in the night.", a: "sick", t: "هو ... ثلاث مرات بالليل.", w: ["sick", "dizzy", "faint", "hurt"]},
+                {q: "It was a very deep cut and it was _____ a lot.", a: "bleeding", t: "كان جرحاً عميقاً وكان ... كثيراً.", w: ["bleeding", "hurting", "broken", "sore"]},
+                {q: "My back _____ all the time.", a: "hurts", t: "ظهري ... طوال الوقت.", w: ["hurts", "bleeds", "breaks", "aches"]},
+                {q: "She can't play tennis. She has _____ her right arm.", a: "broken", t: "هي لا تستطيع لعب التنس لأنها ... ذراعها الأيمن.", w: ["broken", "sprained", "twisted", "hurt"]},
+                {q: "Now my eyes are _____ from the chemicals in the pool.", a: "sore", t: "الآن عيناي ... بسبب المواد الكيميائية في المسبح.", w: ["sore", "red", "hurt", "bleeding"]},
+                {q: "Where exactly is the _____ and how long have you had it?", a: "pain", t: "أين بالضبط ... ومنذ متى لديك؟", w: ["pain", "ache", "hurt", "sore"]},
+                {q: "She suddenly went pale and felt _____ during the lesson.", a: "dizzy", t: "فجأة أصبحت شاحبة وشعرت بـ ... خلال الدرس.", w: ["dizzy", "faint", "sick", "weak"]},
+                {q: "I feel dizzy. I think I am going to _____.", a: "faint", t: "أشعر بدوار. أعتقد أنه سـ ... علي.", w: ["faint", "fall", "sick", "dizzy"]},
+                {q: "I can't swallow. I have a sore _____.", a: "throat", t: "لا أستطيع أن أبتلع. لدي التهاب بـ ...", w: ["throat", "mouth", "tongue", "neck"]},
+                {q: "I have a _____ of 39 degrees.", a: "temperature", t: "لدي ... 39.", w: ["temperature", "fever", "heat", "cold"]},
+                {q: "You have to take two of these _____ three times a day.", a: "pills", t: "عليك تناول اثنين من هذه ... ثلاث مرات باليوم.", w: ["pills", "tablets", "medicine", "drugs"]},
+                {q: "The _____ on my legs is very dry.", a: "skin", t: "... ساقي جاف جداً.", w: ["skin", "flesh", "body", "leg"]},
+                {q: "I have to put this _____ every day.", a: "cream", t: "علي أن أضع هذا ... كل يوم.", w: ["cream", "lotion", "ointment", "gel"]},
+                {q: "We often say 'Bless you' when somebody _____.", a: "sneezes", t: "عادة نقول يرحمك الله عندما شخص ما ...", w: ["sneezes", "coughs", "yawns", "hiccups"]},
+                {q: "Dr Ramzi argues that many _____ are due to bad habits.", a: "illnesses", t: "الدكتور رمزي يقول ان العديد من ... بسبب العادات السيئة.", w: ["illnesses", "diseases", "sicknesses", "conditions"]},
+                {q: "There are more and more _____ in the UK every year.", a: "diabetics", t: "يتزايد عدد ... في المملكة المتحدة كل عام.", w: ["diabetics", "patients", "sick", "ill"]},
+                {q: "_____ per cent of British people are at risk of becoming diabetic.", a: "sixty", t: "... من البريطانيين معرضين لخطر الإصابة بالسكري.", w: ["sixty", "fifty", "seventy", "forty"]},
+                {q: "In the past, people used to _____ or cycle more.", a: "walk", t: "في الماضي اعتادوا الناس على ... وركوب الدراجة أكثر.", w: ["walk", "run", "jog", "exercise"]},
+                {q: "Exercise keeps your _____ in good shape.", a: "heart", t: "التمارين تبقي ... في حالة جيدة.", w: ["heart", "body", "health", "muscles"]},
+                {q: "_____ is the worst habit for your health.", a: "smoking", t: "... هو أخطر عادة على صحتك.", w: ["smoking", "drinking", "eating", "laziness"]},
+                {q: "People should pay for their own _____.", a: "healthcare", t: "يجب أن يدفعوا ثمن رعايتهم الصحية الخاصة.", w: ["healthcare", "treatment", "medicine", "insurance"]},
+                {q: "After he twisted his ankle, Tom's foot became _____.", a: "swollen", t: "بعد التواء كاحله، قدم توم أصبحت ... جداً.", w: ["swollen", "big", "hurt", "painful"]},
+                {q: "Her leg _____ after she broke it in a car accident.", a: "in plaster", t: "ساقها ... بعد أن كسرتها بحادث سيارة.", w: ["in plaster", "broken", "hurt", "bandaged"]},
+                {q: "After surgery, I needed _____ to strengthen my muscles.", a: "physical therapy", t: "بعد الجراحة، احتجت إلى ... لتقوية عضلاتي.", w: ["physical therapy", "exercise", "medicine", "rest"]},
+                {q: "Scientists are developing an _____ to help paralyzed patients walk.", a: "exoskeleton", t: "العلماء يطورون ... لمساعدة المرضى المشلولين.", w: ["exoskeleton", "robot", "machine", "device"]},
+                {q: "Regular _____ with the doctor can help detect health problems early.", a: "check-ups", t: "... المنتظمة مع الطبيب تساعد في الكشف عن المشاكل الصحية مبكراً.", w: ["check-ups", "visits", "appointments", "examinations"]},
+                {q: "High _____ can increase the risk of heart disease.", a: "blood pressure", t: "ارتفاع ... يزيد من خطر الإصابة بأمراض القلب.", w: ["blood pressure", "cholesterol", "sugar", "temperature"]},
+                {q: "I've got a pain in my knee. It is really _____.", a: "swollen", t: "لدي ألم في ركبتي. إنها حقاً ....", w: ["swollen", "painful", "hurt", "sore"]},
+                {q: "I've got a terrible headache. Can I have some _____?", a: "painkillers", t: "لدي صداع شديد. هل لي ببعض ...؟", w: ["painkillers", "pills", "medicine", "tablets"]},
+                {q: "Smoking is destroying a lot of people's _____.", a: "health", t: "التدخين يدمر الكثير من ... الناس.", w: ["health", "lives", "bodies", "lungs"]},
+                {q: "I've got a bad wrist. I _____ it lifting weights in the gym.", a: "sprained", t: "معصمي مصاب. ... في رفع الأثقال في صالة الرياضة.", w: ["sprained", "twisted", "hurt", "broke"]},
+                {q: "I've got a broken leg. I _____ it in a motorbike accident.", a: "fractured", t: "ساقي مكسورة. ... في حادث دراجة.", w: ["fractured", "broke", "hurt", "damaged"]},
+                {q: "She can't walk with a _____ leg.", a: "broken", t: "لا تستطيع المشي بسبب ... ساقها.", w: ["broken", "hurt", "sprained", "fractured"]},
+                {q: "My toe is _____. I cut it on a piece of glass.", a: "bleeding", t: "إصبع قدمي .... أنا جرحته بقطعة زجاج.", w: ["bleeding", "cut", "hurt", "sore"]},
+                {q: "More than 80% of smokers _____ the habit when they are teenagers.", a: "take up", t: "أكثر من 80% من المدخنين ... عادة التدخين عندما يكونوا مراهقين.", w: ["take up", "start", "begin", "develop"]},
+                {q: "I _____ my ankle when playing football.", a: "twisted", t: "أنا ... كاحلي عندما كنت ألعب كرة القدم.", w: ["twisted", "sprained", "hurt", "broke"]},
+                {q: "She often carries _____ in her bag for emergencies.", a: "painkillers", t: "هي عادة تحمل ... في حقيبتها لحالات الطوارئ.", w: ["painkillers", "pills", "medicine", "tablets"]},
+                {q: "His _____ ankle prevented him from playing with the team.", a: "sprained", t: "التواء كاحله منعه من اللعب مع الفريق.", w: ["sprained", "twisted", "hurt", "broken"]},
+                {q: "It is _____ to sell cigarettes to children under 18.", a: "illegal", t: "من ... بيع السجائر للأطفال دون سن 18 عاماً.", w: ["illegal", "wrong", "bad", "forbidden"]},
+                {q: "Regular exercise helps to control our _____.", a: "weight", t: "التمارين المنتظمة تساعدنا على السيطرة على ....", w: ["weight", "health", "body", "fitness"]},
+                {q: "I need this _____ because I think I'm going to be sick.", a: "bucket", t: "احتاج لهذا ... لأنني أعتقد سأتقيأ.", w: ["bucket", "bowl", "bag", "container"]},
+                {q: "We were very _____ when our car broke in the desert.", a: "frightened", t: "كنا جداً ... عندما تعطلت سيارتنا في الصحراء.", w: ["frightened", "scared", "afraid", "worried"]},
+                {q: "I _____ my finger on the oven.", a: "burnt", t: "... إصبعي بالفرن.", w: ["burnt", "burned", "scalded", "hurt"]}
+            ],
+            2: [
+                {q: "Drivers must _____ the speed limit.", a: "obey", t: "يجب أن ... السائقون حدود السرعة.", w: ["obey", "follow", "respect", "keep"]},
+                {q: "You mustn't _____ without your seat belt on.", a: "drive", t: "لا يجب عليك أن ... بدون حزام الأمان.", w: ["drive", "go", "travel", "move"]},
+                {q: "Your car mustn't _____ broken lights.", a: "have", t: "سيارتك لا يجب أن ... أضواء مكسورة.", w: ["have", "contain", "possess", "include"]},
+                {q: "You can take the bus, so you don't have to _____ your car.", a: "take", t: "يمكنك أن تأخذ الحافلة، لذا ليس عليك أن ... سيارتك.", w: ["take", "use", "drive", "bring"]},
+                {q: "When you ride a motorcycle, you must _____ a helmet.", a: "wear", t: "عندما تقود الدراجة يجب عليك ... الخوذة.", w: ["wear", "put", "use", "have"]},
+                {q: "You must _____ a fine when you get a ticket.", a: "pay", t: "يجب عليك ... الغرامة عندما تحصل على وصل مخالفة.", w: ["pay", "give", "settle", "cover"]},
+                {q: "You must slow down at a roundabout, but you don't have to _____.", a: "stop", t: "يجب عليك أن تبطئ السرعة عند الاستدارة ولكن ليس عليك ....", w: ["stop", "halt", "pause", "brake"]},
+                {q: "You must _____ cross the street at a pedestrian crossing.", a: "let", t: "يجب أن ... الناس يعبرون الشارع عند معبر المشاة.", w: ["let", "allow", "permit", "enable"]},
+                {q: "If you _____ a crime, the police will arrest you.", a: "commit", t: "إذا ... جريمة الشرطة سوف تعتقلك.", w: ["commit", "do", "make", "perform"]},
+                {q: "Police officers can also _____ traffic.", a: "direct", t: "ضباط الشرطة يمكنهم أيضاً ... حركة المرور.", w: ["direct", "control", "manage", "guide"]},
+                {q: "Police use _____ to make sure people aren't driving too fast.", a: "radar speed gun", t: "ضباط الشرطة يستخدمون ....", w: ["radar speed gun", "speed camera", "radar", "detector"]},
+                {q: "They try to find _____ like fingerprints and footprints.", a: "evidence", t: "هم يحاولون إيجاد ... مثل بصمات الأصابع وآثار الأقدام.", w: ["evidence", "clues", "proof", "traces"]},
+                {q: "They also _____ witnesses.", a: "interview", t: "هم أيضاً ... شهود العيان.", w: ["interview", "question", "talk to", "ask"]},
+                {q: "Police officers not only solve crimes but also _____ them.", a: "prevent", t: "ضباط الشرطة ليس فقط يحلون الجرائم ولكن أيضاً ....", w: ["prevent", "stop", "avoid", "deter"]},
+                {q: "They watch crowded places where _____ might act.", a: "pickpockets", t: "هم يراقبون المناطق المزدحمة حيث قد يمارس ... نشاطاتهم.", w: ["pickpockets", "thieves", "criminals", "robbers"]},
+                {q: "The first use of radar was to find airplanes and _____ in war.", a: "ships", t: "أول استخدام للرادار كان لرصد الطائرات و... في الحرب.", w: ["ships", "boats", "vessels", "submarines"]},
+                {q: "Radio waves hit the car and _____ back.", a: "bounce", t: "الموجات الراديوية تصطدم بالسيارة و....", w: ["bounce", "reflect", "return", "come"]},
+                {q: "You can get a _____ even after you've passed the officer.", a: "ticket", t: "يمكن أن تحصل على ... حتى لو تجاوزت ضابط الشرطة.", w: ["ticket", "fine", "penalty", "citation"]},
+                {q: "Radar speed guns can be _____ or fitted in police cars.", a: "hand-held", t: "يمكن ... مسدس قياس السرعة باليد أو وضعه بالسيارة.", w: ["hand-held", "portable", "mobile", "handheld"]},
+                {q: "The police know who broke the law by checking the _____ of the car.", a: "number plate", t: "تعرف الشرطة المخالفين من خلال التحقق من ....", w: ["number plate", "license plate", "registration", "plate"]},
+                {q: "Apps about speed cameras aren't _____.", a: "reliable", t: "التطبيقات التي تخبرك بكاميرات السرعة ليست ....", w: ["reliable", "trustworthy", "accurate", "dependable"]},
+                {q: "You can receive a _____ for having a radar detector.", a: "fine", t: "يمكن أن تحصل على ... إذا امتلكتها.", w: ["fine", "penalty", "ticket", "charge"]},
+                {q: "Radar speed guns rarely make _____.", a: "mistakes", t: "مسدسات قياس السرعة نادراً ما ترتكب ....", w: ["mistakes", "errors", "faults", "wrong"]},
+                {q: "When they got to the _____, they found footprints.", a: "crime scene", t: "عندما وصلوا إلى ... وجدوا آثار أقدام.", w: ["crime scene", "scene", "location", "site"]},
+                {q: "They found _____ left by the criminal.", a: "fingerprints", t: "وجدوا ... أصابع تركها المجرم.", w: ["fingerprints", "prints", "marks", "traces"]},
+                {q: "They are still _____ the crime.", a: "investigating", t: "لا تزال الشرطة ... في الجريمة.", w: ["investigating", "looking into", "examining", "studying"]},
+                {q: "They think they will _____ someone soon.", a: "arrest", t: "تعتقد أنها ستقوم ب... شخص قريباً.", w: ["arrest", "catch", "apprehend", "detain"]},
+                {q: "Police caught a _____ at the airport.", a: "pickpocket", t: "ألقت الشرطة القبض على ... في المطار.", w: ["pickpocket", "thief", "criminal", "robber"]},
+                {q: "He stole baggage that was left _____.", a: "unattended", t: "سرق أمتعة تركت ....", w: ["unattended", "alone", "unwatched", "unsupervised"]},
+                {q: "The thief had _____ the stolen property.", a: "disposed of", t: "كان اللص قد ... من الممتلكات المسروقة.", w: ["disposed of", "thrown away", "discarded", "dumped"]},
+                {q: "They spoke to a _____ who saw him.", a: "witness", t: "تحدثوا إلى ... رأته.", w: ["witness", "observer", "eyewitness", "bystander"]},
+                {q: "There is nothing in the bag. It is _____.", a: "empty", t: "لا يوجد شيء في الحقيبة. إنها ....", w: ["empty", "vacant", "void", "blank"]},
+                {q: "We didn't have much _____.", a: "baggage", t: "لا يوجد لدينا الكثير من ....", w: ["baggage", "luggage", "bags", "belongings"]},
+                {q: "None of the missing _____ has been found.", a: "property", t: "لا شيء من ... المسروقة قد وجدت.", w: ["property", "items", "belongings", "possessions"]},
+                {q: "Some people claim radar speed guns make _____.", a: "mistakes", t: "يدعي بعض الناس أن مسدس قياس السرعة يرتكب ....", w: ["mistakes", "errors", "faults", "wrong"]},
+                {q: "If you are a manager, you have to _____ other employees.", a: "supervise", t: "إذا كنت مدير يجب عليك ... على بقية الموظفين.", w: ["supervise", "oversee", "manage", "monitor"]},
+                {q: "Don't leave your keys in the _____.", a: "ignition", t: "لا تترك مفاتيحك في ... السيارة.", w: ["ignition", "car", "lock", "switch"]},
+                {q: "A person who steals money from your pocket is a _____.", a: "pickpocket", t: "الشخص الذي يسرق المال من جيبك هو ....", w: ["pickpocket", "thief", "criminal", "robber"]}
+            ],
+            3: [
+                {q: "She writes all his letters. She is his _____.", a: "secretary", t: "سلوى تعمل مع مدير شركة. هي ....", w: ["secretary", "assistant", "clerk", "receptionist"]},
+                {q: "He has been a _____ for 10 years. He flies planes.", a: "pilot", t: "كابتن يوسف ... منذ 10 سنوات.", w: ["pilot", "captain", "aviator", "flyer"]},
+                {q: "The _____ saw him and rescued him from drowning.", a: "lifeguard", t: "... رآه وأنقذه.", w: ["lifeguard", "rescuer", "saver", "guard"]},
+                {q: "Who designed that building? My uncle. He's a famous _____.", a: "architect", t: "من صمم هذا المبنى؟ عمي ... مشهور.", w: ["architect", "designer", "engineer", "builder"]},
+                {q: "My sister is a _____. She takes tourists sightseeing.", a: "tour guide", t: "أختي .... تأخذ السواح في جولات.", w: ["tour guide", "guide", "tourist guide", "escort"]},
+                {q: "Have you read the article? It's by my aunt, who is a _____.", a: "journalist", t: "هل قرأت هذا المقال؟ كتبته عمتي. هي ....", w: ["journalist", "reporter", "writer", "correspondent"]},
+                {q: "Jack installs and repairs water pipes. He is a _____.", a: "plumber", t: "جاك يقوم بتركيب وإصلاح أنابيب المياه. إنه ....", w: ["plumber", "fitter", "mechanic", "technician"]},
+                {q: "I'm hungry. Let's have lunch in the college _____.", a: "canteen", t: "أنا جائع. دعنا نتناول الغداء في ... الكلية.", w: ["canteen", "cafeteria", "restaurant", "dining hall"]},
+                {q: "You'll really enjoy studying there. All the _____ are friendly.", a: "teachers", t: "ستستمتع حقاً بالدراسة هناك. كل ... ودودين.", w: ["teachers", "instructors", "professors", "lecturers"]},
+                {q: "Please fill in this application _____.", a: "form", t: "يرجى تعبئة ... الطلب هذا.", w: ["form", "paper", "document", "sheet"]},
+                {q: "Our course is _____ for each student.", a: "tailored", t: "... دورتنا خصيصاً لكل طالب.", w: ["tailored", "customized", "personalized", "designed"]},
+                {q: "I would like to go on a computer _____.", a: "course", t: "أرغب بالانضمام ل... حاسوب.", w: ["course", "class", "training", "program"]},
+                {q: "One of my teachers gave me some very good _____.", a: "advice", t: "أحد أساتذتي أعطاني بعض ... الجيدة.", w: ["advice", "tips", "guidance", "suggestions"]},
+                {q: "I did a test to find out what _____ my English was.", a: "level", t: "قمت باختبار لمعرفة ... باللغة الإنكليزية.", w: ["level", "standard", "grade", "proficiency"]},
+                {q: "I can't get that job because I don't have the right _____.", a: "qualifications", t: "لا يمكنني الحصول على هذه الوظيفة لأنني لا أملك ... المناسبة.", w: ["qualifications", "credentials", "skills", "certificates"]},
+                {q: "I want to go to _____ and get a science degree.", a: "university", t: "أرغب بالدخول ... للحصول على شهادة في العلوم.", w: ["university", "college", "school", "institute"]},
+                {q: "I am interested in the environment. I would like a _____ in ecology.", a: "career", t: "أنا مهتم بالبيئة. أرغب ... بعلم البيئة.", w: ["career", "job", "profession", "work"]},
+                {q: "To be an interpreter, do a _____ course in interpreting.", a: "postgraduate", t: "لكي تصبح مترجماً، ادرس ... في الترجمة.", w: ["postgraduate", "graduate", "masters", "advanced"]},
+                {q: "Interpreters often work in pairs because it is less _____.", a: "stressful", t: "غالباً يعمل المترجمون على شكل أزواج ليكون العمل أقل ....", w: ["stressful", "tiring", "exhausting", "demanding"]},
+                {q: "Interpreters don't use the _____ of a word if it won't make sense.", a: "literal translation", t: "المترجمون لا يستخدمون ... إن لم يكن لها معنى.", w: ["literal translation", "exact meaning", "direct translation", "word-for-word"]},
+                {q: "Most _____ interpreters work freelance.", a: "conference", t: "معظم مترجمي ... يعملون عمل حر.", w: ["conference", "professional", "simultaneous", "expert"]},
+                {q: "You need to know the _____ of the field.", a: "technical terms", t: "يجب أن تتعرف على ... الخاصة بالمجال.", w: ["technical terms", "terminology", "jargon", "vocabulary"]},
+                {q: "You don't need to come from an international family as long as you have a _____ in interpreting.", a: "diploma", t: "لا تحتاج أن تكون من عائلة دولية طالما لديك ... في الترجمة.", w: ["diploma", "certificate", "degree", "qualification"]},
+                {q: "Skilled nurses and doctors are always _____ at hospitals.", a: "in demand", t: "الممرضون والأطباء الماهرين ... في المستشفيات.", w: ["in demand", "needed", "wanted", "required"]},
+                {q: "The production team was _____ to finish the project before the deadline.", a: "under pressure", t: "كان فريق الإنتاج ... لإنهاء المشروع قبل الموعد.", w: ["under pressure", "stressed", "rushed", "pressured"]},
+                {q: "I am on _____ leave at the moment.", a: "annual", t: "أنا في إجازة ... حالياً.", w: ["annual", "yearly", "vacation", "holiday"]},
+                {q: "After the company closed down, many employees found themselves _____.", a: "out of job", t: "بعد إغلاق الشركة، وجدوا أنفسهم ....", w: ["out of job", "unemployed", "jobless", "redundant"]},
+                {q: "I always have my _____ so I can listen to music.", a: "headphones", t: "أنا دائماً أحمل ... الرأس.", w: ["headphones", "earphones", "earbuds", "headset"]},
+                {q: "All our teachers and other staff members are _____.", a: "qualified", t: "جميع معلمينا وجميع أفراد الطاقم الآخرين ....", w: ["qualified", "certified", "trained", "experienced"]},
+                {q: "Our _____ accommodation includes three meals a day.", a: "residential", t: "سكننا ... يتضمن 3 وجبات باليوم.", w: ["residential", "boarding", "on-site", "live-in"]},
+                {q: "The rooms are very _____ and have a desk and a bathroom.", a: "comfortable", t: "الغرف ... للغاية وفيها مكتب وحمام.", w: ["comfortable", "cozy", "pleasant", "nice"]},
+                {q: "There is also an _____ site manager available.", a: "experienced", t: "يوجد أيضاً مدير موقع ذو ... متوفر.", w: ["experienced", "skilled", "expert", "qualified"]},
+                {q: "Our _____ lessons will help you learn quickly.", a: "tailored", t: "دروسنا المصممة خصيصاً ستساعدك على التعلم بسرعة.", w: ["tailored", "customized", "personalized", "specialized"]},
+                {q: "All our staff members are really _____.", a: "friendly", t: "جميع أفراد طاقمنا ... حقاً.", w: ["friendly", "nice", "welcoming", "kind"]},
+                {q: "I'd like to work in information _____ in the future.", a: "technology", t: "أحب أن أعمل في مجال ... المعلومات في المستقبل.", w: ["technology", "tech", "IT", "systems"]},
+                {q: "Samira is now doing scientific _____ at university.", a: "research", t: "سميرة تقوم حالياً ب... علمية في تخصصها.", w: ["research", "study", "investigation", "work"]},
+                {q: "Our English teachers are _____ qualified and experienced.", a: "highly", t: "معلمون اللغة الإنكليزية مؤهلون ... عالياً وذوي خبرة.", w: ["highly", "very", "extremely", "well"]},
+                {q: "I'm sure the accommodation suits your _____ perfectly.", a: "needs", t: "أنا متأكد أنك ستجد الإقامة تناسب ... تماماً.", w: ["needs", "requirements", "preferences", "wants"]},
+                {q: "The school offers an on-site _____ where you can buy food.", a: "canteen", t: "المدرسة أيضاً توفر ... حيث يمكنك شراء الطعام.", w: ["canteen", "cafeteria", "restaurant", "cafe"]},
+                {q: "Simply fill out our _____ form, and we'll be in touch.", a: "application", t: "للدراسة في مدرستنا ببساطة املأ ... الطلب.", w: ["application", "registration", "enrollment", "admission"]},
+                {q: "I failed my driving test because I exceeded the speed _____.", a: "limit", t: "فشلت في اختبار القيادة لأنني تجاوزت ... السرعة.", w: ["limit", "restriction", "maximum", "cap"]},
+                {q: "My cousin speaks English so well that he works as a conference _____.", a: "interpreter", t: "ابن عمي يتحدث الإنكليزية جيداً جداً لدرجة أنه يعمل ... مؤتمرات.", w: ["interpreter", "translator", "linguist", "expert"]},
+                {q: "A _____ is a box-like room where interpreters work.", a: "booth", t: "... هو صندوق يشبه الغرفة حيث يعمل فيه المترجمون.", w: ["booth", "cabin", "box", "cubicle"]},
+                {q: "It is _____ to work alone in a booth.", a: "stressful", t: "من المرهق أن تعمل بمفردك في الكرفان.", w: ["stressful", "hard", "difficult", "tiring"]},
+                {q: "All our teachers are qualified and highly _____.", a: "experienced", t: "جميع المعلمين لدينا مؤهلين وذوي ... عالية.", w: ["experienced", "skilled", "expert", "trained"]},
+                {q: "Most private homestays do not _____ smoking indoors.", a: "permit", t: "معظم المساكن الخاصة لا ... بالتدخين في الداخل.", w: ["permit", "allow", "accept", "tolerate"]},
+                {q: "Studying engineering needs knowledge in technical _____.", a: "terms", t: "دراسة الهندسة تحتاج معرفة في ... التقنية.", w: ["terms", "vocabulary", "jargon", "language"]},
+                {q: "She pays money from her _____ work.", a: "freelance", t: "هي تدفع المال من عملها ... غير المنتظم.", w: ["freelance", "independent", "contract", "part-time"]},
+                {q: "We can offer comfortable _____ in single rooms.", a: "accommodation", t: "يمكننا توفير ... مريحة في الغرف الفردية.", w: ["accommodation", "housing", "lodging", "rooms"]},
+                {q: "Literal _____ doesn't always give the right meaning.", a: "translation", t: "... الحرفية لا تعطي المعنى الصحيح دائماً.", w: ["translation", "interpretation", "rendering", "conversion"]},
+                {q: "She is taking _____ in management studies.", a: "diploma", t: "هي تدرس ... في الدراسات الإدارية.", w: ["diploma", "certificate", "course", "degree"]}
+            ],
+            4: [
+                {q: "I am the _____ and Rashid does all the marketing.", a: "designer", t: "أنا ... ورشيد يتولى جميع أعمال التسويق.", w: ["designer", "creator", "stylist", "artist"]},
+                {q: "Salima works as Rashid's personal _____.", a: "assistant", t: "تعمل سليمة ك... شخصية لرشيد.", w: ["assistant", "secretary", "helper", "aide"]},
+                {q: "We invested a lot of money in the _____.", a: "business", t: "لقد استثمرنا الكثير من المال في هذا ....", w: ["business", "company", "venture", "enterprise"]},
+                {q: "_____ are very good and we are exporting clothes.", a: "sales", t: "... جيدة جداً.", w: ["sales", "profits", "revenues", "earnings"]},
+                {q: "It is difficult to _____ with the Chinese market.", a: "compete", t: "من الصعب ... مع السوق الصينية.", w: ["compete", "rival", "contend", "challenge"]},
+                {q: "They _____ such cheap clothes in China.", a: "produce", t: "فهم ... ملابس رخيصة جداً في الصين.", w: ["produce", "make", "manufacture", "create"]},
+                {q: "Last month we _____ to London.", a: "flew", t: "في الشهر الماضي ... جواً إلى لندن.", w: ["flew", "traveled", "went", "journeyed"]},
+                {q: "We _____ contracts with three London stores.", a: "signed", t: "... عقوداً مع ثلاثة متاجر كبرى في لندن.", w: ["signed", "made", "concluded", "agreed"]},
+                {q: "We were waiting for our _____ back to Baghdad.", a: "flight", t: "كنا ننتظر ... الجوية للعودة إلى بغداد.", w: ["flight", "plane", "trip", "journey"]},
+                {q: "We offer a _____ salary and excellent terms.", a: "competitive", t: "نحن نوفر راتب ... وشروط وأحكام ممتازة.", w: ["competitive", "good", "attractive", "excellent"]},
+                {q: "She doesn't know what to do with her _____ time.", a: "leisure", t: "يبدو أنها لا تعرف ماذا تفعل في وقت ....", w: ["leisure", "free", "spare", "extra"]},
+                {q: "We _____ contracts with three London department stores.", a: "signed", t: "نحن ... عقود مع ثلاث متاجر في لندن.", w: ["signed", "made", "concluded", "agreed"]},
+                {q: "I have to do _____ exercise at least four times a week.", a: "physical", t: "علي ممارسة التمارين ... على الأقل أربع مرات بالأسبوع.", w: ["physical", "body", "fitness", "sport"]},
+                {q: "Our cousin, Salima, works as Rashid's personal _____.", a: "assistant", t: "ابنة عمنا سليمة تعمل ك... شخصية لرشيد.", w: ["assistant", "secretary", "helper", "aide"]}
+            ]
+        };
+
+        let currentUnit = 0;
+        let currentQuestion = 0;
+        let score = 0;
+        let totalAttempts = 0;
+        let correctAnswers = 0;
+        let unitProgress = {1: 0, 2: 0, 3: 0, 4: 0};
+
+        function startUnit(unitNumber) {
+            currentUnit = unitNumber;
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('quizContainer').classList.add('active');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const questions = unitsData[currentUnit];
+            if (currentQuestion >= questions.length) {
+                showCompletion();
+                return;
+            }
+
+            const q = questions[currentQuestion];
+            const progress = `السؤال ${currentQuestion + 1} من ${questions.length}`;
+            document.getElementById('progressText').textContent = progress;
+
+            const questionHTML = `
+                <div class="question-card">
+                    <div class="question-number">${progress}</div>
+                    <div class="question-text">${q.q}</div>
+                    <div class="translation">${q.t}</div>
+                    <input type="text" class="answer-input" id="answerInput" placeholder="اكتب الإجابة هنا...">
+                    <div class="word-options" id="wordOptions">
+                        ${q.w.map(word => `<span class="word-option" onclick="selectWord('${word}')">${word}</span>`).join('')}
+                    </div>
+                    <div class="hint-box" id="hintBox" style="display: none;"></div>
+                </div>
+            `;
+
+            document.getElementById('questionArea').innerHTML = questionHTML;
+            document.getElementById('answerInput').focus();
+
+            // Allow Enter key to check answer
+            document.getElementById('answerInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkAnswer();
+                }
+            });
+        }
+
+        function selectWord(word) {
+            document.getElementById('answerInput').value = word;
+            document.getElementById('answerInput').focus();
+        }
+
+        function checkAnswer() {
+            const input = document.getElementById('answerInput');
+            const userAnswer = input.value.trim().toLowerCase();
+            const correctAnswer = unitsData[currentUnit][currentQuestion].a.toLowerCase();
+
+            totalAttempts++;
+
+            if (userAnswer === correctAnswer) {
+                input.classList.add('correct');
+                input.classList.remove('incorrect');
+                score += 10;
+                correctAnswers++;
+                
+                // Confetti effect
+                createConfetti();
+                
+                setTimeout(() => {
+                    currentQuestion++;
+                    showQuestion();
+                }, 1500);
+            } else {
+                input.classList.add('incorrect');
+                input.classList.remove('correct');
+                setTimeout(() => {
+                    input.classList.remove('incorrect');
+                }, 1000);
+            }
+
+            updateStats();
+        }
+
+        function showHint() {
+            const correctAnswer = unitsData[currentUnit][currentQuestion].a;
+            const hintBox = document.getElementById('hintBox');
+            const firstLetter = correctAnswer.charAt(0).toUpperCase();
+            const wordLength = correctAnswer.length;
+            
+            hintBox.innerHTML = `💡 تلميح: الإجابة تبدأ بحرف "${firstLetter}" وطولها ${wordLength} أحرف`;
+            hintBox.style.display = 'block';
+        }
+
+        function showCompletion() {
+            document.getElementById('quizContainer').classList.remove('active');
+            document.getElementById('completionScreen').classList.add('active');
+            
+            const percentage = Math.round((score / (unitsData[currentUnit].length * 10)) * 100);
+            unitProgress[currentUnit] = percentage;
+            document.getElementById(`progress${currentUnit}`).style.width = percentage + '%';
+            
+            document.getElementById('finalScore').textContent = `${score} نقطة (${percentage}%)`;
+            
+            let feedback = '';
+            if (percentage >= 90) {
+                feedback = '🌟 ممتاز جداً! أداء رائع!';
+                createConfetti();
+            } else if (percentage >= 70) {
+                feedback = '👍 جيد جداً! استمر بالتقدم!';
+            } else if (percentage >= 50) {
+                feedback = '💪 جيد! يمكنك تحسين أدائك!';
+            } else {
+                feedback = '📚 حاول مرة أخرى! المراجعة ستساعدك!';
+            }
+            
+            document.getElementById('feedbackText').textContent = feedback;
+            updateStats();
+        }
+
+        function retryUnit() {
+            document.getElementById('completionScreen').classList.remove('active');
+            currentQuestion = 0;
+            score = 0;
+            startUnit(currentUnit);
+        }
+
+        function backToMenu() {
+            document.getElementById('quizContainer').classList.remove('active');
+            document.getElementById('completionScreen').classList.remove('active');
+            document.getElementById('mainMenu').style.display = 'block';
+            updateStats();
+        }
+
+        function updateStats() {
+            let completedUnits = 0;
+            let totalScore = 0;
+            
+            for (let i = 1; i <= 4; i++) {
+                if (unitProgress[i] >= 70) completedUnits++;
+                totalScore += (unitProgress[i] / 100) * unitsData[i].length * 10;
+            }
+            
+            document.getElementById('totalScore').textContent = Math.round(totalScore);
+            document.getElementById('unitsCompleted').textContent = `${completedUnits}/4`;
+            
+            const accuracy = totalAttempts > 0 ? Math.round((correctAnswers / totalAttempts) * 100) : 0;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * window.innerWidth + 'px';
+                    confetti.style.background = ['#f4e4c1', '#c44b2c', '#2c1810'][Math.floor(Math.random() * 3)];
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        // Initialize
+        updateStats();
+    </script>
+</body>
+</html>
